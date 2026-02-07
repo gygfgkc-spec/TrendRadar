@@ -44,7 +44,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   actions: write
 
 jobs:
@@ -173,3 +173,16 @@ jobs:
           S3_REGION: ${{ secrets.S3_REGION }}
           GITHUB_ACTIONS: true
         run: python -m trendradar
+
+      - name: Commit and push changes
+        if: success()
+        run: |
+          git config --global user.name "TrendRadar Bot"
+          git config --global user.email "bot@trendradar.com"
+          git add output/ index.html
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update crawl results [skip ci]"
+            git push
+          fi
